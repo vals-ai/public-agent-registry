@@ -5,6 +5,7 @@ Terminus 2, the terminal agent built into [Harbor](https://github.com/harbor-fra
 ## Configuration
 
 - Secret: the API key of the model's provider, for example `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY`
+- Model Gateway: on a run that has `MODEL_GATEWAY_URL` and `MODEL_GATEWAY_API_KEY`, which Valkyrie sets for a project with a Gateway key, `anthropic`, `openai`, `google` and `openrouter` models are called through the Gateway and need no provider key. `google/<model>` is passed to litellm as `gemini/<model>`.
 - Model: a [litellm](https://docs.litellm.ai/docs/providers) name that includes the provider, for example `anthropic/claude-sonnet-4-6` or `gemini/gemini-2.5-pro`
 - Final output: `/logs/agent`
 - Run it on `--benchmark terminal-bench`, in a glibc-based task image (Debian, Ubuntu or Fedora), not Alpine.

@@ -12,6 +12,25 @@ mkdir -p "$logs"
 
 export OPENCODE_DISABLE_AUTOUPDATE=1
 
+gateway="${MODEL_GATEWAY_URL:-}"
+gateway="${gateway%/}"
+if [ -n "$gateway" ] && [ -n "${MODEL_GATEWAY_API_KEY:-}" ]; then
+  provider="${model%%/*}"
+  case "$provider" in
+    anthropic) base="$gateway/passthrough/anthropic/v1" ;;
+    openai) base="$gateway/passthrough/openai/v1" ;;
+    google) base="$gateway/passthrough/google/v1beta" ;;
+    openrouter) base="$gateway/passthrough/openrouter/api/v1" ;;
+    *) base="" ;;
+  esac
+  if [ -n "$base" ]; then
+    OPENCODE_CONFIG_CONTENT="$(/opt/opencode/jq -n \
+      --arg provider "$provider" --arg model "$model" --arg base "$base" --arg key "$MODEL_GATEWAY_API_KEY" \
+      '{small_model: $model, provider: {($provider): {options: {baseURL: $base, apiKey: $key}}}}')" || exit 1
+    export OPENCODE_CONFIG_CONTENT
+  fi
+fi
+
 args=(run -m "$model" --auto --format json --print-logs --log-level WARN)
 if [ -n "$variant" ]; then
   args+=(--variant "$variant")

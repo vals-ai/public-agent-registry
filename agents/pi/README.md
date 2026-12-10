@@ -5,6 +5,7 @@
 ## Configuration
 
 - Secret: the API key of the model's provider, for example `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` or `DEEPSEEK_API_KEY`
+- Model Gateway: on a run that has `MODEL_GATEWAY_URL` and `MODEL_GATEWAY_API_KEY`, which Valkyrie sets for a project with a Gateway key, `anthropic`, `openai`, `google` and `openrouter` models are called through the Gateway and need no provider key. pi calls OpenRouter's `anthropic/*` models in a format the Gateway's OpenRouter route does not serve, so use `anthropic/<model>` for those.
 - Model: `provider/id`, for example `anthropic/claude-sonnet-4-6` or `deepseek/deepseek-v4-pro`. `pi --list-models` lists them.
 - Final output: `/logs/pi`
 - pi needs a glibc-based task image (Debian or Ubuntu), not Alpine.
