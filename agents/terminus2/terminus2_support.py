@@ -8,6 +8,14 @@ AGENT = "terminus2"
 UPSTREAM = Path(__file__).with_name("upstream.json")
 MAX_ERROR_CHARS = 512
 METRIC_KEYS = ("n_input_tokens", "n_output_tokens", "n_cache_tokens", "cost_usd", "metadata")
+GATEWAY_KEY = "MODEL_GATEWAY_API_KEY"
+GATEWAY_ROUTES = {
+    "anthropic": "/passthrough/anthropic",
+    "openai": "/passthrough/openai/v1",
+    "gemini": "/passthrough/google/v1beta",
+    "openrouter": "/passthrough/openrouter/api/v1",
+}
+LITELLM_PROVIDERS = {"google": "gemini"}
 
 
 def no_metrics() -> dict:
@@ -17,6 +25,15 @@ def no_metrics() -> dict:
 def scrubbed_env(environ: Mapping[str, str], key_names: Iterable[str]) -> dict[str, str]:
     drop = set(key_names)
     return {name: value for name, value in environ.items() if name not in drop and not name.endswith("_API_KEY")}
+
+
+def gateway_connection(model: str, environ: Mapping[str, str]) -> tuple[str, dict[str, str]]:
+    gateway = environ.get("MODEL_GATEWAY_URL", "").rstrip("/")
+    provider, _, name = model.partition("/")
+    provider = LITELLM_PROVIDERS.get(provider, provider)
+    if not gateway or not environ.get(GATEWAY_KEY) or not name or provider not in GATEWAY_ROUTES:
+        return model, {}
+    return f"{provider}/{name}", {"base_url": gateway + GATEWAY_ROUTES[provider], "model_api_key_name": GATEWAY_KEY}
 
 
 def parse_options(*, max_turns: str, temperature: str, parser: str, reasoning_effort: str) -> dict[str, object]:

@@ -15,7 +15,7 @@ from harbor.environments.capabilities import EnvironmentCapabilities
 from harbor.models.agent.context import AgentContext
 from harbor.models.task.config import EnvironmentConfig
 from harbor.models.trial.paths import TrialPaths
-from terminus2_support import METRIC_KEYS, scrubbed_env, write_error, write_summary
+from terminus2_support import METRIC_KEYS, gateway_connection, scrubbed_env, write_error, write_summary
 
 KILL_GRACE_SEC = 5
 
@@ -159,7 +159,8 @@ async def run(problem: Path, model: str, options: dict, out_dir: Path) -> int:
     try:
         instruction = problem.read_text(encoding="utf-8")
         environment = LocalEnvironment(cwd=cwd, out_dir=out_dir, key_names=provider_env_names())
-        agent = Terminus2(logs_dir=out_dir, model_name=model, record_terminal_session=False, **options)
+        model, connection = gateway_connection(model, os.environ)
+        agent = Terminus2(logs_dir=out_dir, model_name=model, record_terminal_session=False, **options, **connection)
         await agent.setup(environment)
         cd = shlex.join(["tmux", "send-keys", "-t", agent.name(), f"cd {shlex.quote(str(cwd))}", "Enter"])
         if (await environment.exec(cd)).return_code != 0:

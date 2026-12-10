@@ -202,6 +202,19 @@ def main() -> int:
 
     env = dict(os.environ)
     env["ANTHROPIC_MODEL"] = model_name
+    gateway = env.get("MODEL_GATEWAY_URL", "").rstrip("/")
+    if gateway and env.get("MODEL_GATEWAY_API_KEY"):
+        env.pop("ANTHROPIC_AUTH_TOKEN", None)
+        env["ANTHROPIC_BASE_URL"] = f"{gateway}/passthrough/anthropic"
+        env["ANTHROPIC_API_KEY"] = env["MODEL_GATEWAY_API_KEY"]
+        for name in (
+            "ANTHROPIC_DEFAULT_OPUS_MODEL",
+            "ANTHROPIC_DEFAULT_SONNET_MODEL",
+            "ANTHROPIC_DEFAULT_HAIKU_MODEL",
+            "CLAUDE_CODE_SUBAGENT_MODEL",
+        ):
+            env[name] = model_name
+        env["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"] = "1"
 
     exit_code = 1
     events: list[dict[str, Any]] = []

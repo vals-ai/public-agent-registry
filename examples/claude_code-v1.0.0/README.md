@@ -5,6 +5,7 @@ Claude Code agent contract for Valkyrie. The wrapper installs the Claude Code CL
 ## Configuration
 
 - Secret: `ANTHROPIC_API_KEY`
+- Model Gateway: on a run that has `MODEL_GATEWAY_URL` and `MODEL_GATEWAY_API_KEY`, which Valkyrie sets for a project with a Gateway key, Claude Code calls the model through the Gateway and needs no `ANTHROPIC_API_KEY`. Subagents and the opus, sonnet and haiku aliases then use the run's model, the only one the run's Gateway key allows.
 - Default model: `anthropic/claude-sonnet-4-20250514`
 - Final output: `/logs`
 

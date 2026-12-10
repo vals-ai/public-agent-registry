@@ -93,6 +93,37 @@ kwarg. Do not patch the submodule. An environment variable the wrapper sets shou
 switch off something that breaks a non-interactive run or changes which version runs (an
 auto-update, a version check, a first-run wizard).
 
+### Model Gateway
+
+Valkyrie sets `MODEL_GATEWAY_URL` and `MODEL_GATEWAY_API_KEY` in the sandbox when the run's
+project has a Model Gateway key. The key is a token for that one run and only allows the
+run's model. When both variables are set, the wrapper points the agent at the Gateway
+instead of the provider; when either is missing, it changes nothing and the agent reads the
+user's provider key as before.
+
+The Gateway serves each provider's own API under a prefix, and takes the token where that
+provider takes its key:
+
+| Model prefix | Base URL | Requests served |
+| --- | --- | --- |
+| `anthropic/` | `$MODEL_GATEWAY_URL/passthrough/anthropic` | `/v1/messages` |
+| `openai/` | `$MODEL_GATEWAY_URL/passthrough/openai/v1` | `/responses`, `/chat/completions` |
+| `google/` | `$MODEL_GATEWAY_URL/passthrough/google/v1beta` | `/models/<model>:generateContent`, `:streamGenerateContent` |
+| `openrouter/` | `$MODEL_GATEWAY_URL/passthrough/openrouter/api/v1` | `/chat/completions` |
+
+- Use the agent's own setting for a custom base URL and key: an environment variable, a
+  config file outside the task's working directory, or a constructor argument. Check which
+  path the agent appends, because some clients expect the base URL to end in `/v1` and
+  others add it themselves.
+- Leave any other provider alone. The Gateway does not serve it, so the run stays on the
+  user's key.
+- If the agent calls a second model on its own (a title, a summary, a subagent), point that
+  call at the run's model. The token rejects every other model.
+- Keep the token out of the output folder, and do not pass it where the agent records its
+  own settings.
+- Say in the README what a Gateway run changes for the user, such as a model prefix the
+  wrapper rewrites.
+
 ### setup.sh
 
 - Valkyrie copies the agent to `/bundle/<library name>/`, and `valkyrie agent install --name`
@@ -123,6 +154,7 @@ for supported fields and examples.
   can be read without extracting the archive.
 - Do not add a `secrets` block. Users pass their own keys with
   `-s ENV_VAR <secret-ref>`, and the README names the variables the agent reads.
+  Valkyrie adds the Model Gateway variables itself, so they are not declared either.
 
 ## Summary and Exit Codes
 

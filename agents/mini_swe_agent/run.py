@@ -5,6 +5,7 @@ import os
 import re
 import sys
 import traceback
+from collections.abc import MutableMapping
 from pathlib import Path
 
 AGENT = "mini_swe_agent"
@@ -13,6 +14,28 @@ UPSTREAM = Path(__file__).with_name("upstream.json")
 NO_TRAJECTORY = "no trajectory"
 MAX_ERROR_CHARS = 512
 STATUS = re.compile(r"\w{1,80}", re.ASCII)
+GATEWAY_ROUTES = {
+    "anthropic": ("/passthrough/anthropic", ("ANTHROPIC_API_BASE", "ANTHROPIC_BASE_URL"), ("ANTHROPIC_API_KEY",)),
+    "openai": ("/passthrough/openai/v1", ("OPENAI_BASE_URL", "OPENAI_API_BASE"), ("OPENAI_API_KEY",)),
+    "gemini": ("/passthrough/google/v1beta", ("GEMINI_API_BASE",), ("GEMINI_API_KEY", "GOOGLE_API_KEY")),
+    "openrouter": ("/passthrough/openrouter/api/v1", ("OPENROUTER_API_BASE",), ("OPENROUTER_API_KEY",)),
+}
+LITELLM_PROVIDERS = {"google": "gemini"}
+
+
+def route_through_gateway(model: str, environ: MutableMapping[str, str]) -> str:
+    gateway = environ.get("MODEL_GATEWAY_URL", "").rstrip("/")
+    key = environ.get("MODEL_GATEWAY_API_KEY", "")
+    provider, _, name = model.partition("/")
+    provider = LITELLM_PROVIDERS.get(provider, provider)
+    if not gateway or not key or not name or provider not in GATEWAY_ROUTES:
+        return model
+    route, base_names, key_names = GATEWAY_ROUTES[provider]
+    for base_name in base_names:
+        environ[base_name] = gateway + route
+    for key_name in key_names:
+        environ[key_name] = key
+    return f"{provider}/{name}"
 
 
 def build_argv(
@@ -135,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
         code = run_mini(
             build_argv(
                 task,
-                model=args.model,
+                model=route_through_gateway(args.model, os.environ),
                 config=args.config,
                 output=trajectory,
                 cost_limit=args.cost_limit,

@@ -68,6 +68,10 @@ valkyrie run start --benchmark swebench --agent <agent-name> \
 model's provider expects (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, ...). The key is an
 environment variable in the sandbox, so the agent's own commands can read it.
 
+A run in a project with a Model Gateway key needs no provider key. Valkyrie sets
+`MODEL_GATEWAY_URL` and `MODEL_GATEWAY_API_KEY` in the sandbox, and each agent here then
+calls `anthropic`, `openai`, `google` and `openrouter` models through the Gateway.
+
 Some agents need more than this. `mini_swe_agent` wants
 `-k config benchmarks/swebench.yaml` on SWE-bench, and `terminus2` was built for
 Terminal-Bench (`--benchmark terminal-bench --dataset terminal-bench-2.1`). Check the
