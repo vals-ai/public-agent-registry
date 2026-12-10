@@ -91,7 +91,8 @@ and copies the agent's own logs to `/logs`. It does not change how the agent beh
 prompts, tools, step loops and limits stay at upstream's defaults unless the user passes a
 kwarg. Do not patch the submodule. An environment variable the wrapper sets should only
 switch off something that breaks a non-interactive run or changes which version runs (an
-auto-update, a version check, a first-run wizard).
+auto-update, a version check, a first-run wizard). The Model Gateway settings below are the
+one exception.
 
 ### Model Gateway
 
